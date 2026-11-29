@@ -1,0 +1,94 @@
+// Lecture d'une fiche Markdown (format décrit dans README.md).
+// Utilisé par l'app (navigateur) et par scripts/build-index.mjs (vérification avant publication).
+
+export const THEME_CODES = {
+  musique: "MUS", cerveau: "CER", histoire: "HIS", tech: "TEC",
+  nature: "NAT", psycho: "PSY", langue: "LAN", belgique: "BEL",
+  maison: "MAI", enfants: "ENF", sciences: "SCI",
+};
+
+export function parseFiche(text, file = "fiche") {
+  const src = text.replace(/\r\n/g, "\n");
+  const m = src.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  if (!m) throw new Error(`${file} : l’en-tête entre deux lignes --- est manquant`);
+
+  const meta = {};
+  for (const line of m[1].split("\n")) {
+    const i = line.indexOf(":");
+    if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+  }
+
+  const errors = [];
+  for (const k of ["id", "theme", "titre"]) if (!meta[k]) errors.push(`champ « ${k} » manquant`);
+
+  const [body, quizPart = ""] = m[2].split(/^# Quiz[ \t]*$/m);
+
+  const cards = body.split(/^## /m).slice(1).map(sec => {
+    const [h, ...rest] = sec.split("\n");
+    const lines = rest.join("\n").trim().split("\n");
+    const isFig = l => l.trim().startsWith("<svg");
+    const fig = lines.filter(isFig).join("");
+    return { h: h.trim(), t: lines.filter(l => !isFig(l)).join("\n").trim(), ...(fig ? { fig } : {}) };
+  });
+  if (!cards.length) errors.push("aucune carte (titres « ## »)");
+
+  const quiz = [];
+  let hook = null;
+  quizPart.split(/^\? /m).slice(1).forEach((blk, n) => {
+    const lines = blk.split("\n").map(l => l.trim()).filter(Boolean);
+    let q = lines[0];
+    const isHook = /\{devine\}\s*$/.test(q);
+    q = q.replace(/\s*\{devine\}\s*$/, "");
+    const explain = lines.filter(l => l.startsWith(">")).map(l => l.slice(1).trim()).join(" ");
+    const choices = lines.filter(l => /^- \[[ xX]\] /.test(l));
+    const vf = lines.find(l => l.startsWith("= "));
+    const est = lines.find(l => l.startsWith("~ "));
+    const ord = lines.filter(l => /^\d+\.\s/.test(l));
+    const where = `question ${n + 1}`;
+    let item = null;
+
+    if (choices.length) {
+      const answer = choices.findIndex(l => /^- \[[xX]\]/.test(l));
+      if (answer < 0) errors.push(`${where} : aucune réponse cochée [x]`);
+      item = { type: "qcm", q, choices: choices.map(l => l.slice(6).trim()), answer };
+    } else if (vf) {
+      if (!/^=\s*(vrai|faux)\s*$/i.test(vf)) errors.push(`${where} : écrire « = vrai » ou « = faux »`);
+      item = { type: "vf", q, answer: /^=\s*vrai/i.test(vf) };
+    } else if (est) {
+      const [ans, ...kv] = est.slice(2).trim().split(/\s+/);
+      const o = Object.fromEntries(kv.map(p => p.split("=")));
+      item = { type: "estim", q, answer: +ans, min: +o.min, max: +o.max, step: +(o.pas || 1), tol: +(o.tol || 0), unit: o["unité"] || "" };
+      if (![item.answer, item.min, item.max, item.step, item.tol].every(Number.isFinite)) errors.push(`${where} : nombres illisibles`);
+      else if (item.answer < item.min || item.answer > item.max) errors.push(`${where} : la réponse sort de min..max`);
+    } else if (ord.length >= 2) {
+      item = { type: "ordre", q, items: ord.map(l => l.replace(/^\d+\.\s*/, "")) };
+    } else {
+      errors.push(`${where} : réponses introuvables`);
+    }
+
+    if (item) {
+      if (!explain) errors.push(`${where} : explication « > » manquante`);
+      item.explain = explain;
+      if (isHook) {
+        if (!["qcm", "vf"].includes(item.type)) errors.push(`${where} : {devine} ne marche qu’avec un choix multiple ou un vrai/faux`);
+        hook = quiz.length;
+      }
+      quiz.push(item);
+    }
+  });
+  if (!quiz.length) errors.push("aucune question (section « # Quiz »)");
+
+  if (errors.length) throw new Error(`${file} : ${errors.join(" ; ")}`);
+  return {
+    id: meta.id, theme: meta.theme, num: +meta.num || 0,
+    title: meta.titre, kicker: meta.accroche || "",
+    audio: meta.audio !== "non",
+    hook, cards, quiz, file,
+  };
+}
+
+// « - Titre | Thème » → [titre, thème]
+export function parseAVenir(text) {
+  return text.split("\n").map(l => l.trim()).filter(l => l.startsWith("- "))
+    .map(l => { const [t, th = ""] = l.slice(2).split("|").map(s => s.trim()); return [t, th]; });
+}
