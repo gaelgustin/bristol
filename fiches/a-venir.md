@@ -2,17 +2,13 @@
 
 Une ligne par sujet : `- Titre | Thème`. Affiché dans la Bibliothèque.
 
-- Pourquoi les fenêtres pleurent en hiver | Maison
-- La pompe à chaleur | Maison
-- Pourquoi le ciel est bleu et le couchant rouge | Sciences
-- Les arbres se parlent-ils ? | Nature
-- Le sommeil d’un enfant | Enfants
-- Pourquoi les ados se couchent tard | Enfants
-- L’erreur de planification | Cerveau
-- La Belgique née d’un opéra | Belgique
-- Waterloo en quatre cartes | Histoire
-- Le Mundaneum | Belgique
-- La frite est-elle belge ? | Belgique
-- Le clavier AZERTY | Langue
-- Les jours de la semaine | Langue
-- Les prix en ,99 | Psycho
+- Compter les secondes entre l’éclair et le tonnerre | Sciences
+- Les tardigrades, presque indestructibles | Nature
+- L’effet IKEA : on aime ce qu’on a monté | Psycho
+- Le palais de la mémoire | Cerveau
+- Pourquoi on chante mieux sous la douche | Musique
+- Supprimer un fichier ne l’efface pas | Tech
+- Pourquoi la Belgique a trois langues officielles | Belgique
+- Le carillon, instrument des beffrois | Musique
+- Comment marche un frigo | Maison
+- Les origines du mot « Wallonie » | Langue

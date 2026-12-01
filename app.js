@@ -10,9 +10,10 @@ const THEMES = {
   psycho:   { label:"Psycho",   c:"var(--t-psy)" },
   langue:   { label:"Langue",   c:"var(--t-lan)" },
   belgique: { label:"Belgique", c:"var(--t-bel)" },
-  maison:   { label:"Maison",   c:"var(--t-his)" },
-  enfants:  { label:"Enfants",  c:"var(--t-psy)" },
-  sciences: { label:"Sciences", c:"var(--t-tec)" },
+  maison:   { label:"Maison",   c:"var(--t-mai)" },
+  enfants:  { label:"Enfants",  c:"var(--t-enf)" },
+  sciences: { label:"Sciences", c:"var(--t-sci)" },
+  culture:  { label:"Culture générale", c:"var(--t-cul)" },
 };
 const themeOf = k => THEMES[k] || { label: k, c: "var(--ink-2)" };
 

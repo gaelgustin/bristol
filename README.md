@@ -20,6 +20,12 @@ La publication vérifie toutes les fiches : si l’une est mal formée, rien n�
 
 Nom du fichier : `<code thème>-<numéro>-<id>.md`, par exemple `mus-002-swing.md`.
 
+Le guide de rédaction (ton, longueur, quiz, dessins, exactitude) est dans [`docs/rediger-une-fiche.md`](docs/rediger-une-fiche.md). Les dessins et la longueur des cartes se vérifient avec :
+
+```bash
+python3 -I scripts/check_fiches.py fiches/*-[0-9]*.md
+```
+
 Vérifier en local, puis ouvrir http://localhost:8642 :
 
 ```bash
@@ -69,9 +75,12 @@ Une ou deux phrases, environ 35 mots. **Surligné** pour l’essentiel.
 > Explication.
 ```
 
-- **Thèmes** : musique, cerveau, histoire, tech, nature, psycho, langue, belgique, maison, enfants, sciences.
+- **Thèmes** : musique, cerveau, histoire, tech, nature, psycho, langue, belgique, maison, enfants, sciences, culture.
 - **`{devine}`** : cette question est posée avant la lecture, sans note, puis de nouveau dans le quiz. Uniquement pour un choix multiple ou un vrai/faux.
-- **Dessin** : une ligne `<svg …>` dans une carte. Classes disponibles : `ink`, `acc` (remplissage), `st`, `sta` (trait), `ln` (ligne discrète), `lbl`, `mono` (texte). Elles suivent le thème clair ou sombre.
+- **Dessin** : une ligne `<svg …>` dans une carte, juste sous la phrase-titre. Uniquement des classes, jamais de couleur écrite en dur, pour suivre le thème clair ou sombre :
+  - remplissage : `ink` (encre), `acc` (bleu), `soft` (gris clair), `paper` (fond de carte), `f1` à `f6` (rose, bleu ciel, vert, ambre, rouge, jaune) ;
+  - trait : `st` (encre), `sta` (bleu), `ln` (ligne discrète), `s1` à `s6` (mêmes couleurs que `f1` à `f6`) ;
+  - texte : `lbl` (petit, gris), `lbl acc`, `lbl ink`, `mono` (gros chiffres), `mono acc`.
 - **Audio** : le bouton « Écouter » lit les cartes avec la voix du téléphone. `audio: non` dans l’en-tête le masque.
 - **`fiches/a-venir.md`** : la liste des sujets proposés, une ligne `- Titre | Thème`.
 
@@ -82,4 +91,4 @@ Tirées d’études sur la lecture à l’écran et la mémorisation :
 1. Une question à deviner avant de lire (`{devine}`).
 2. Une idée par carte, la phrase-titre en premier.
 3. Environ 35 mots par carte, sans digression.
-4. Au moins un dessin par fiche.
+4. Un dessin par carte.
