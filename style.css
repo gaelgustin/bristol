@@ -17,6 +17,7 @@ img{max-width:100%}
   --bad:#B6400F;  --bad-bg:#FBE5D8;
   --t-mus:#C2338F; --t-cer:#7C4DDB; --t-his:#A86A12; --t-tec:#0B8FC9;
   --t-nat:#0E9467; --t-psy:#DB3550; --t-lan:#D9661F; --t-bel:#C99A00;
+  --t-mai:#B0703A; --t-enf:#2F9E97; --t-sci:#6C8EBF; --t-cul:#9A6FB0;
   --f-display:"Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-read:"Literata", Georgia, "Times New Roman", serif;
   --f-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -151,6 +152,15 @@ mark{color:inherit;background:linear-gradient(transparent 0 14%, var(--mark) 14%
 .fig .sta{stroke:var(--accent)}
 .fig .mono{font-family:var(--f-mono);font-size:18px;fill:var(--ink)}
 .fig .mono.acc{fill:var(--accent)}
+/* Palette des dessins de fiches (suit le thème clair/sombre) */
+.fig .soft{fill:var(--line)} .fig .paper{fill:var(--card)}
+.fig .f1{fill:var(--t-mus)} .fig .f2{fill:var(--t-tec)} .fig .f3{fill:var(--t-nat)}
+.fig .f4{fill:var(--t-his)} .fig .f5{fill:var(--t-psy)} .fig .f6{fill:var(--t-bel)}
+.fig .s1,.fig .s2,.fig .s3,.fig .s4,.fig .s5,.fig .s6{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fig .s1{stroke:var(--t-mus)} .fig .s2{stroke:var(--t-tec)} .fig .s3{stroke:var(--t-nat)}
+.fig .s4{stroke:var(--t-his)} .fig .s5{stroke:var(--t-psy)} .fig .s6{stroke:var(--t-bel)}
+.fig .lbl.acc{fill:var(--accent)} .fig .lbl.ink{fill:var(--ink)}
+
 .hint{display:block;font-size:.9rem;color:var(--ink-2);margin:14px 0 0;font-family:var(--f-display)}
 .choice.picked{border-color:var(--ink);background:var(--paper)}
 .fade{animation:fade .28s ease-out}

@@ -4,7 +4,7 @@
 export const THEME_CODES = {
   musique: "MUS", cerveau: "CER", histoire: "HIS", tech: "TEC",
   nature: "NAT", psycho: "PSY", langue: "LAN", belgique: "BEL",
-  maison: "MAI", enfants: "ENF", sciences: "SCI",
+  maison: "MAI", enfants: "ENF", sciences: "SCI", culture: "CUL",
 };
 
 export function parseFiche(text, file = "fiche") {
