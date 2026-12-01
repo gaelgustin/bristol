@@ -8,7 +8,9 @@ accroche: Pendant vingt ans, les disques ont crié de plus en plus fort. Le stre
 
 ## L’oreille préfère toujours la version la plus forte.
 
-Plus fort, un morceau paraît plus riche. Les maisons de disques veulent donc dépasser le single d’avant. Avec le CD, un plafond apparaît : le **maximum numérique**.
+<svg viewBox="0 0 360 118" role="img" aria-label="Chaque single plus fort que le précédent, jusqu’au plafond du maximum numérique"><line class="st" stroke-width="3" x1="20" y1="20" x2="350" y2="20"/><text class="lbl ink" x="20" y="13">maximum numérique</text><rect class="f1" x="40" y="66" width="30" height="30"/><rect class="f1" x="95" y="54" width="30" height="42"/><rect class="f1" x="150" y="42" width="30" height="54"/><rect class="f1" x="205" y="32" width="30" height="64"/><rect class="f1" x="260" y="24" width="30" height="72"/><rect class="f1" x="315" y="20" width="30" height="76"/><line class="ln" x1="20" y1="96" x2="350" y2="96"/><text class="lbl" x="180" y="112" text-anchor="middle">single après single</text></svg>
+
+Plus fort, un morceau paraît plus riche. Les maisons de disques veulent donc dépasser le single d’avant. Avec le CD, un plafond apparaît : le **maximum numérique**, qu’aucun signal ne peut dépasser.
 
 ## Pour monter quand même : on écrase les pics.
 
@@ -18,11 +20,15 @@ Le **limiteur** rabote les crêtes, ce qui permet de remonter tout le reste. Le 
 
 ## 2008 : Death Magnetic devient le symbole.
 
-Les fans de Metallica constatent que les versions du jeu Guitar Hero, moins compressées, sonnent mieux que le CD. Une pétition réclame un nouveau mastering.
+<svg viewBox="0 0 360 120" role="img" aria-label="Sur le CD, le niveau moyen colle aux crêtes ; dans Guitar Hero, il reste un écart"><line class="ln" stroke-dasharray="4 4" x1="30" y1="22" x2="340" y2="22"/><text class="lbl" x="180" y="16" text-anchor="middle">crêtes</text><rect class="f1" x="60" y="28" width="60" height="72"/><rect class="acc" x="240" y="60" width="60" height="40"/><line class="ln" x1="30" y1="100" x2="340" y2="100"/><line class="sta" x1="270" y1="26" x2="270" y2="56"/><text class="lbl acc" x="308" y="46">écart</text><text class="lbl" x="90" y="116" text-anchor="middle">CD</text><text class="lbl" x="270" y="116" text-anchor="middle">Guitar Hero</text></svg>
+
+Les fans de Metallica constatent que les versions du jeu **Guitar Hero**, moins compressées, sonnent mieux que le CD. Même groupe, même musique : seul le mastering change. Une pétition réclame un nouveau mastering.
 
 ## Le streaming a sifflé la fin.
 
-Spotify ramène chaque morceau à **-14 LUFS**. Un master écrasé est donc baissé comme les autres et paraît juste **plus plat**. Viser -14 et laisser respirer la batterie suffit.
+<svg viewBox="0 0 360 120" role="img" aria-label="Spotify baisse le master écrasé à -14 LUFS, comme le master dynamique"><rect class="f1" x="30" y="28" width="40" height="72"/><rect class="acc" x="90" y="52" width="40" height="48"/><text class="lbl" x="50" y="22" text-anchor="middle">-6</text><text class="lbl" x="110" y="46" text-anchor="middle">-14</text><line class="sta" x1="150" y1="70" x2="196" y2="70"/><path class="sta" d="M191 65 L197 70 L191 75"/><rect class="f1" x="220" y="52" width="40" height="48"/><rect class="acc" x="280" y="52" width="40" height="48"/><line class="ln" stroke-dasharray="4 4" x1="210" y1="52" x2="340" y2="52"/><text class="lbl ink" x="352" y="44" text-anchor="end">-14 LUFS</text><line class="ln" x1="20" y1="100" x2="340" y2="100"/><text class="lbl" x="80" y="116" text-anchor="middle">avant</text><text class="lbl" x="270" y="116" text-anchor="middle">sur Spotify</text></svg>
+
+Spotify ramène par défaut chaque morceau à **-14 LUFS**. Un master écrasé à -6 est donc baissé de 8 dB et paraît juste **plus plat**. Viser -14 et laisser respirer la batterie suffit.
 
 # Quiz
 
