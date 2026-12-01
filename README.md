@@ -82,6 +82,9 @@ Une ou deux phrases, environ 35 mots. **Surligné** pour l’essentiel.
   - trait : `st` (encre), `sta` (bleu), `ln` (ligne discrète), `s1` à `s6` (mêmes couleurs que `f1` à `f6`) ;
   - texte : `lbl` (petit, gris), `lbl acc`, `lbl ink`, `mono` (gros chiffres), `mono acc`.
 - **Audio** : le bouton « Écouter » lit les cartes avec la voix du téléphone. `audio: non` dans l’en-tête le masque.
+- **Parcours de langue** : une fiche avec `langue: nl` ou `langue: en` dans l’en-tête est une étape de parcours (thèmes `neerlandais` et `anglais`, fichiers `ned-…` et `eng-…`). Les étapes se suivent dans l’ordre de `num` ; la dose du jour en contient une (deux dans la dose de 5). Le dessin y est facultatif.
+  - Tout ce qui est écrit entre accents graves, comme `` `tot straks` ``, est dans la langue apprise : on le touche pour l’entendre, et « Écouter » le lit avec la voix de cette langue.
+  - Deux types de questions en plus : la réponse à écrire (`: réponse | autre réponse acceptée`) et les paires à associer (au moins trois lignes `* gauche = droite`).
 - **`fiches/a-venir.md`** : la liste des sujets proposés, une ligne `- Titre | Thème`.
 
 ### Règles d’écriture

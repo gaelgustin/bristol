@@ -49,6 +49,16 @@ Quiz : exactement **4 questions**.
 - Pas de chevauchement. XML valide (`&amp;` pour &).
 - Pas de personnage, logo ou œuvre protégée : schématiser.
 
+## Une étape de parcours de langue
+
+Même format qu’une fiche, avec `langue: nl` (thème `neerlandais`) ou `langue: en` (thème `anglais`) dans l’en-tête. `num` est le rang de l’étape : l’étape 5 peut supposer l’étape 4. Exemples : `fiches/ned-001-saluer-en-flandre.md` et `fiches/eng-001-fautes-francophones.md`.
+
+- Niveau visé : néerlandais scolaire à réveiller (structures, mots courants, usage de Flandre) ; anglais courant à affiner (calques du français, idiomes, nuances).
+- Tout mot ou phrase dans la langue apprise s’écrit entre accents graves : `` `Tot straks!` · à tout à l’heure ``. Jamais d’accent grave dans `titre` ni `accroche` (utiliser « »).
+- Une carte : la règle ou la tournure en phrase-titre, puis 2 à 4 exemples courts avec leur traduction, un par paragraphe. Pas de dessin obligatoire.
+- Quiz : 4 questions, dont si possible une à écrire (`: réponse`, un seul mot ou une tournure courte, sans ambiguïté) ou des paires (`* gauche = droite`, côtés droits tous différents). La remise en ordre sert à l’ordre des mots.
+- Exactitude : n’écrire que des phrases qu’un locuteur natif dirait. Si deux formes sont correctes, le dire.
+
 ## Vérifier
 
 ```bash

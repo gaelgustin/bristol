@@ -18,6 +18,7 @@ img{max-width:100%}
   --t-mus:#C2338F; --t-cer:#7C4DDB; --t-his:#A86A12; --t-tec:#0B8FC9;
   --t-nat:#0E9467; --t-psy:#DB3550; --t-lan:#D9661F; --t-bel:#C99A00;
   --t-mai:#B0703A; --t-enf:#2F9E97; --t-sci:#6C8EBF; --t-cul:#9A6FB0;
+  --t-ned:#E0701A; --t-eng:#3A62B8;
   --f-display:"Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-read:"Literata", Georgia, "Times New Roman", serif;
   --f-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -209,3 +210,17 @@ mark{color:inherit;background:linear-gradient(transparent 0 14%, var(--mark) 14%
 .listen{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:.88rem;flex:none}
 .listen svg{width:16px;height:16px}
 .listen[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* Parcours de langue */
+.tl{font:inherit;font-weight:600;color:var(--accent);background:none;border:0;border-bottom:1.5px dotted var(--accent);padding:0 1px;cursor:pointer;text-align:inherit;line-height:inherit}
+.tl:active{opacity:.6}
+.tlp{font-weight:600}
+.typed{display:grid;gap:12px}
+.typed input{font:inherit;font-size:1.2rem;width:100%;padding:14px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.typed input:focus{outline:none;border-color:var(--accent)}
+.typed input:disabled{opacity:.8}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
+.pairs .col{display:grid;gap:10px;align-content:start}
+.pairs .choice{width:100%;padding:12px 12px;min-height:52px}
+.pairs .choice.right{opacity:.75}
+.stepno{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}

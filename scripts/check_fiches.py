@@ -93,18 +93,19 @@ def main(paths):
     for p in paths:
         src = open(p, encoding="utf-8").read()
         body = src.split("\n# Quiz", 1)[0]
+        is_lang = bool(re.search(r"^langue:", body.split("\n## ", 1)[0], flags=re.M))  # étape de parcours : dessin facultatif
         cards = re.split(r"^## ", body, flags=re.M)[1:]
         if len(cards) != 4: out.append(f"ATTENTION {p} : {len(cards)} cartes (4 attendues)")
         for i, c in enumerate(cards, 1):
             lines = c.split("\n")
             svgs = [l.strip() for l in lines if l.strip().startswith("<svg")]
             where = f"{p} carte {i}"
-            if not svgs: out.append(f"ERREUR {where} : pas de dessin"); errs += 1
+            if not svgs and not is_lang: out.append(f"ERREUR {where} : pas de dessin"); errs += 1
             for s in svgs: errs += check_svg(s, where, out)
             text = " ".join(l for l in lines[1:] if not l.strip().startswith("<svg"))
             words = len(re.sub(r"[*]", "", text).split())
             if words > 45: out.append(f"ATTENTION {where} : {words} mots (viser 25–40)")
-            if words < 18: out.append(f"ATTENTION {where} : seulement {words} mots")
+            if words < 18 and not is_lang: out.append(f"ATTENTION {where} : seulement {words} mots")
             if len(lines[0].split()) > 13: out.append(f"ATTENTION {where} : phrase-titre trop longue (viser ≤ 12 mots)")
     print("\n".join(out) if out else "OK : aucun problème détecté.")
     print(f"\n{len(paths)} fiche(s), {errs} erreur(s).")

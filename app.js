@@ -14,10 +14,12 @@ const THEMES = {
   enfants:  { label:"Enfants",  c:"var(--t-enf)" },
   sciences: { label:"Sciences", c:"var(--t-sci)" },
   culture:  { label:"Culture générale", c:"var(--t-cul)" },
+  neerlandais: { label:"Néerlandais", c:"var(--t-ned)" },
+  anglais:  { label:"Anglais",  c:"var(--t-eng)" },
 };
 const themeOf = k => THEMES[k] || { label: k, c: "var(--ink-2)" };
 
-const TYPE_LABEL = { qcm:"Choix multiple", vf:"Vrai ou faux", estim:"Estimation", ordre:"Remets dans l’ordre" };
+const TYPE_LABEL = { qcm:"Choix multiple", vf:"Vrai ou faux", estim:"Estimation", ordre:"Remets dans l’ordre", saisie:"Écris la réponse", paires:"Associe les paires" };
 const INTERVALS = [0, 1, 3, 7, 16, 35];
 const BOX_LABEL = ["", "Demain", "Dans 3 jours", "Dans 1 semaine", "Dans 2 semaines", "Dans 5 semaines"];
 
@@ -75,6 +77,19 @@ function rng(seed){
 function shuffle(arr, r=Math.random){ const a = arr.slice(); for (let i=a.length-1;i>0;i--){ const j = Math.floor(r()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
 
 const doneToday = id => S.done[id] && S.done[id].date === today();
+
+// Parcours de langue : les fiches qui ont une « langue » se suivent dans l'ordre de leur numéro.
+const isStep = a => !!a.lang;
+const parcoursList = () => Object.keys(THEMES).filter(th => ARTICLES.some(a => a.theme === th && isStep(a)));
+const parcoursOn = th => !S.parcours || S.parcours[th] !== false;
+// La prochaine étape de chaque parcours actif ; d'abord le parcours travaillé il y a le plus longtemps.
+function nextSteps(){
+  return parcoursList().filter(parcoursOn).map((th, order) => {
+    const steps = ARTICLES.filter(a => a.theme === th && isStep(a)).sort((a,b) => a.num - b.num);
+    const last = steps.map(a => S.done[a.id] ? S.done[a.id].date : "").sort().pop() || "";
+    return { next: steps.find(a => !S.done[a.id]), last, order };
+  }).filter(x => x.next).sort((x,y) => x.last.localeCompare(y.last) || x.order - y.order).map(x => x.next);
+}
 function getDose(){
   const t = today(), n = Math.min(S.doseSize, ARTICLES.length);
   let d = (S.doses[t] || []).filter(id => byId[id]);
@@ -82,8 +97,16 @@ function getDose(){
   if (d.length > n) d = d.slice(0, n);
   else {
     const r = rng("dose" + t);
-    const unread = shuffle(ARTICLES.filter(a => !S.done[a.id] && !d.includes(a.id)), r);
-    const read = ARTICLES.filter(a => S.done[a.id] && !d.includes(a.id)).sort((a,b) => S.done[a.id].date.localeCompare(S.done[b.id].date));
+    // Étapes de langue : aucune dans la dose de 1, une dans la dose de 3, deux dans la dose de 5.
+    const want = Math.floor(S.doseSize / 2);
+    let have = d.filter(id => isStep(byId[id])).length;
+    for (const a of nextSteps()){
+      if (have >= want || d.length >= n) break;
+      if (d.some(id => byId[id].theme === a.theme)) continue;
+      d.push(a.id); have++;
+    }
+    const unread = shuffle(ARTICLES.filter(a => !isStep(a) && !S.done[a.id] && !d.includes(a.id)), r);
+    const read = ARTICLES.filter(a => !isStep(a) && S.done[a.id] && !d.includes(a.id)).sort((a,b) => S.done[a.id].date.localeCompare(S.done[b.id].date));
     const used = new Set(d.map(id => byId[id].theme));
     const take = (pool, distinct) => { for (const a of pool){ if (d.length >= n) return; if (d.includes(a.id)) continue; if (distinct && used.has(a.theme)) continue; d.push(a.id); used.add(a.theme); } };
     take(unread, true); take(unread, false); take(read, true); take(read, false);
@@ -106,14 +129,18 @@ function schedule(qid, ok){
 const view = document.getElementById("view");
 const ov = document.getElementById("overlay");
 let tab = "today", libFilter = "all", confirmReset = false, loaded = false, loadError = "";
-const md = s => s.split(/\n\n+/).map(p => "<p>" + p.replace(/\*\*(.+?)\*\*/g, "<mark>$1</mark>").replace(/\*(.+?)\*/g, "<em>$1</em>") + "</p>").join("");
+// Dans une étape de parcours, `texte` est dans la langue apprise : on peut le toucher pour l'entendre.
+const T = (s, a) => a && a.lang ? s.replace(/`([^`]+)`/g, (_, x) => `<button class="tl" data-action="say" data-lang="${a.lang}" lang="${a.lang}">${x}</button>`) : s;
+// Même chose à l'intérieur d'un bouton, où l'on ne peut pas mettre un autre bouton.
+const Tp = (s, a) => a && a.lang ? s.replace(/`([^`]+)`/g, `<span class="tlp" lang="${a.lang}">$1</span>`) : s;
+const md = (s, a) => s.split(/\n\n+/).map(p => "<p>" + T(p.replace(/\*\*(.+?)\*\*/g, "<mark>$1</mark>").replace(/\*(.+?)\*/g, "<em>$1</em>"), a) + "</p>").join("");
 const chip = th => `<span class="chip" style="--c:${themeOf(th).c}"><i></i>${themeOf(th).label}</span>`;
 
 function fiche(a){
   let status;
   if (doneToday(a.id)) status = `<span class="status ok">Lu · quiz ${S.done[a.id].score}/${S.done[a.id].total}</span>`;
   else if (S.done[a.id]) status = `<span class="status">Lu le ${shortDate(S.done[a.id].date)} · ${S.done[a.id].score}/${S.done[a.id].total}</span>`;
-  else status = `<span class="status">≈ ${a.mins} min + quiz</span>`;
+  else status = `<span class="status">${isStep(a) ? `Étape ${a.num} · ` : ""}≈ ${a.mins} min + quiz</span>`;
   return `<button class="fiche ${doneToday(a.id) ? "is-done" : ""}" data-action="open" data-id="${a.id}">
     <span class="meta">${chip(a.theme)}<span>${a.cote}</span></span>
     <h3>${a.title}</h3>
@@ -213,6 +240,9 @@ function renderStats(){
     <h2 class="section-h">Taille de la dose</h2>
     <div class="row"><p class="muted" style="margin:0;min-width:0;flex:1">Nombre de lectures par jour. Après, l’app s’arrête.</p>
       <div class="seg" role="group" aria-label="Lectures par jour">${[1,3,5].map(n => `<button data-action="dose" data-n="${n}" aria-pressed="${S.doseSize===n}">${n}</button>`).join("")}</div></div>
+    ${parcoursList().length ? `<h2 class="section-h">Langues dans la dose</h2>
+    <div class="row"><p class="muted" style="margin:0;min-width:0;flex:1">Une étape de langue dans la dose de 3, deux dans la dose de 5. Un changement vaut à partir de demain.</p>
+      <div class="seg" role="group" aria-label="Langues dans la dose">${parcoursList().map(th => `<button data-action="parcours" data-th="${th}" aria-pressed="${parcoursOn(th)}">${themeOf(th).label}</button>`).join("")}</div></div>` : ""}
     <h2 class="section-h">Boîtes de révision</h2>${boxesHtml()}
     <h2 class="section-h">Remise à zéro</h2>
     ${confirmReset
@@ -232,30 +262,54 @@ function render(){
 /* ------------------------------------------------------------------ */
 /* Lecture à voix haute (voix du téléphone)                             */
 const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
-let frVoice = null;
-function pickVoice(){
+// Voix préférée par langue ; la seconde sert de repli si le téléphone n'a pas la première.
+const VOICE_PREF = { fr:["fr-BE","fr-FR"], nl:["nl-BE","nl-NL"], en:["en-GB","en-US"] };
+const VOICES = {};
+const tag = v => (v.lang || "").replace("_", "-");
+function pickVoices(){
   if (!canSpeak) return;
-  const vs = speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith("fr"));
-  frVoice = vs.find(v => /fr-BE/i.test(v.lang)) || vs.find(v => /fr-FR/i.test(v.lang)) || vs[0] || null;
+  const all = speechSynthesis.getVoices();
+  for (const k in VOICE_PREF){
+    const vs = all.filter(v => tag(v).toLowerCase().startsWith(k));
+    VOICES[k] = VOICE_PREF[k].map(p => vs.find(v => tag(v).toLowerCase() === p.toLowerCase())).find(Boolean) || vs[0] || null;
+  }
 }
-if (canSpeak){ pickVoice(); speechSynthesis.addEventListener?.("voiceschanged", pickVoice); }
+if (canSpeak){ pickVoices(); speechSynthesis.addEventListener?.("voiceschanged", pickVoices); }
 const plain = s => s.replace(/<[^>]+>/g, "").replace(/\*+/g, "").replace(/ · /g, ", ");
-function stopSpeaking(){ if (canSpeak) speechSynthesis.cancel(); if (R) R.listening = false; }
+// Découpe un texte en morceaux [texte, langue] : ce qui est entre `…` est dans la langue apprise.
+function partsOf(s, lang){
+  if (!lang) return [[plain(s), "fr"]];
+  return s.split("`").map((t,i) => [plain(t).trim(), i % 2 ? lang : "fr"]).filter(p => /[\p{L}\p{N}]/u.test(p[0]));
+}
+let speakTok = 0;
+function hush(){ speakTok++; if (canSpeak) speechSynthesis.cancel(); }
+function stopSpeaking(){ hush(); if (R) R.listening = false; }
+// Lit les morceaux l'un après l'autre, chacun avec la voix de sa langue.
+function speakParts(parts, done){
+  if (!canSpeak) return;
+  hush();
+  const tok = speakTok; let i = 0;
+  const next = () => {
+    if (tok !== speakTok) return;
+    if (i >= parts.length){ if (done) done(); return; }
+    const [text, k] = parts[i++], v = VOICES[k];
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = v ? tag(v) : VOICE_PREF[k][1];
+    if (v) u.voice = v;
+    u.rate = k === "fr" ? 1 : .9;
+    u.onend = next;
+    speechSynthesis.speak(u);
+  };
+  next();
+}
 function speakCard(){
   if (!canSpeak || !R || R.i < 0) return;
-  speechSynthesis.cancel();
-  const c = R.a.cards[R.i];
-  const u = new SpeechSynthesisUtterance(plain(c.h) + ". " + plain(c.t));
-  u.lang = frVoice ? frVoice.lang : "fr-FR";
-  if (frVoice) u.voice = frVoice;
-  u.rate = 1;
-  const at = R.i, art = R.a;
-  u.onend = () => {
+  const c = R.a.cards[R.i], at = R.i, art = R.a;
+  speakParts(partsOf(c.h + ". " + c.t, art.lang), () => {
     if (!R || !R.listening || R.a !== art || R.i !== at) return;
     if (R.i < R.a.cards.length - 1){ R.i++; renderReader(); speakCard(); }
     else { R.listening = false; renderReader(); }
-  };
-  speechSynthesis.speak(u);
+  });
 }
 
 /* ------------------------------------------------------------------ */
@@ -275,8 +329,8 @@ function renderReader(){
   let body, nextLabel;
   if (i === -1){
     const q = a.quiz[a.hook];
-    const opts = q.type === "vf" ? [["1","Vrai"],["0","Faux"]] : q.choices.map((c,k) => [String(k), c]);
-    body = `${head}<p class="qtype">Devine d’abord · sans note</p><h3 class="question">${q.q}</h3>
+    const opts = q.type === "vf" ? [["1","Vrai"],["0","Faux"]] : q.choices.map((c,k) => [String(k), Tp(c, a)]);
+    body = `${head}<p class="qtype">Devine d’abord · sans note</p><h3 class="question">${T(q.q, a)}</h3>
       <div class="choices ${q.type==="vf"?"vf":""}">${opts.map(([v,l]) => `<button class="choice ${R.guess && R.guess.v===v ? "picked" : ""}" data-action="guess" data-v="${v}">${l}</button>`).join("")}</div>
       <p class="hint">${R.guess ? "Noté. La réponse est dans la fiche." : "Deviner avant de lire aide à retenir, même si tu te trompes."}</p>`;
     nextLabel = R.guess ? "Lire la fiche" : "Passer";
@@ -284,7 +338,7 @@ function renderReader(){
     const c = a.cards[i];
     body = `${i === 0 && !off ? head : `<p class="crumb">${a.title}</p>`}
       ${c.fig ? `<div class="fig">${c.fig}</div>` : ""}
-      <h3 class="beat">${c.h}</h3><div class="reading">${md(c.t)}</div>
+      <h3 class="beat">${T(c.h, a)}</h3><div class="reading">${md(c.t, a)}</div>
       <p class="cardnum">${i+1} / ${n}</p>`;
     nextLabel = i === n-1 ? "Passer au quiz" : "Suivant";
   }
@@ -317,8 +371,8 @@ function renderQ(){
     <div class="sheet-body"><div class="fade">
       <p class="qtype">${TYPE_LABEL[q.type]} · ${Q.i+1}/${n}</p>
       ${Q.mode !== "article" ? `<p class="from">D’après « ${it.a.title} »</p>` : ""}
-      <h2 class="question">${q.q}</h2>
-      <div id="qa">${answerUI(q)}</div>
+      <h2 class="question">${T(q.q, it.a)}</h2>
+      <div id="qa">${answerUI(q, it.a)}</div>
       <div id="fb" aria-live="polite"></div>
     </div></div>
     <div class="sheet-foot"><button class="btn primary" data-action="qnext" hidden>${Q.i === n-1 ? "Voir le résultat" : "Question suivante"}</button></div>
@@ -327,13 +381,19 @@ function renderQ(){
     const r = document.getElementById("er"), o = document.getElementById("ev");
     r.addEventListener("input", () => { o.firstChild.nodeValue = fmt(+r.value); });
   }
+  if (q.type === "saisie"){
+    document.getElementById("si").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); ov.querySelector('[data-action="typed"]').click(); } });
+  }
 }
 const fmt = v => Math.abs(v) >= 10000 ? v.toLocaleString("fr-BE") : String(v);
 
-function answerUI(q){
+// Compare une réponse écrite sans tenir compte des majuscules, des accents ni de la ponctuation.
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’`]/g, "'").replace(/[.,!?;:«»"()]/g, " ").replace(/\s+/g, " ").trim();
+
+function answerUI(q, a){
   if (q.type === "qcm"){
     Q.order = shuffle(q.choices.map((_,k) => k));
-    return `<div class="choices">${Q.order.map(k => `<button class="choice" data-action="pick" data-k="${k}">${q.choices[k]}</button>`).join("")}</div>`;
+    return `<div class="choices">${Q.order.map(k => `<button class="choice" data-action="pick" data-k="${k}">${Tp(q.choices[k], a)}</button>`).join("")}</div>`;
   }
   if (q.type === "vf"){
     return `<div class="choices vf"><button class="choice" data-action="vf" data-v="1">Vrai</button><button class="choice" data-action="vf" data-v="0">Faux</button></div>`;
@@ -352,21 +412,41 @@ function answerUI(q){
     Q.pool = shuffle(q.items.map((_,k) => k));
     if (Q.pool.every((v,k) => v === k)) Q.pool.reverse();
     Q.placed = [];
-    return orderUI(q);
+    return orderUI(q, a);
+  }
+  if (q.type === "saisie"){
+    return `<div class="typed"><input id="si" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Ta réponse">
+      <div><button class="btn primary" data-action="typed">Valider</button></div></div>`;
+  }
+  if (q.type === "paires"){
+    let order = shuffle(q.pairs.map((_,k) => k));
+    if (order.every((v,k) => v === k)) order.reverse();
+    Q.pm = { order, sel:null, done:[], err:0, bad:null };
+    return pairsUI(q, a);
   }
 }
-function orderUI(q){
+function pairsUI(q, a){
+  const P = Q.pm;
+  const btn = (k, side) => {
+    const done = P.done.includes(k);
+    const cls = done ? "right" : side === "l" && P.sel === k ? "picked" : P.bad && P.bad[side] === k ? "wrong" : "";
+    return `<button class="choice ${cls}" data-action="pair" data-side="${side}" data-k="${k}" ${done ? "disabled" : ""}>${Tp(q.pairs[k][side === "l" ? 0 : 1], a)}</button>`;
+  };
+  return `<div class="pairs"><div class="col">${q.pairs.map((_,k) => btn(k, "l")).join("")}</div><div class="col">${P.order.map(k => btn(k, "r")).join("")}</div></div>
+    <p class="hint">Touche un élément à gauche, puis sa paire à droite.</p>`;
+}
+function orderUI(q, a){
   const rest = Q.pool.filter(k => !Q.placed.includes(k));
   return `<p class="order-label">Ton ordre (touche un élément pour le retirer)</p>
-    <ol class="placed">${Q.placed.map(k => `<li><button class="choice" data-action="unplace" data-k="${k}">${q.items[k]}</button></li>`).join("") || `<li class="empty-slot">Touche les éléments ci-dessous, du premier au dernier.</li>`}</ol>
-    ${rest.length ? `<p class="order-label">À placer</p><div class="pool">${rest.map(k => `<button class="choice" data-action="place" data-k="${k}">${q.items[k]}</button>`).join("")}</div>`
+    <ol class="placed">${Q.placed.map(k => `<li><button class="choice" data-action="unplace" data-k="${k}">${Tp(q.items[k], a)}</button></li>`).join("") || `<li class="empty-slot">Touche les éléments ci-dessous, du premier au dernier.</li>`}</ol>
+    ${rest.length ? `<p class="order-label">À placer</p><div class="pool">${rest.map(k => `<button class="choice" data-action="place" data-k="${k}">${Tp(q.items[k], a)}</button>`).join("")}</div>`
                   : `<div style="margin-top:14px"><button class="btn primary" data-action="ordre">Valider cet ordre</button></div>`}`;
 }
 
 function answer(ok, detail){
   if (Q.answered) return;
   Q.answered = true;
-  const q = Q.items[Q.i].q;
+  const q = Q.items[Q.i].q, art = Q.items[Q.i].a;
   Q.results.push(ok); if (ok) Q.ok++;
   schedule(q.qid, ok);
   const d = day(); d.answered++; if (ok) d.correct++;
@@ -374,7 +454,7 @@ function answer(ok, detail){
   document.querySelectorAll("#qa button, #qa input").forEach(b => b.disabled = true);
   const segs = ov.querySelectorAll(".segs span"); if (segs[Q.i]) segs[Q.i].className = ok ? "ok" : "ko";
   const before = Q.guess && Q.guess.qid === q.qid ? `<br><span class="hint">Avant la lecture, tu avais répondu « ${Q.guess.label} ».</span>` : "";
-  document.getElementById("fb").innerHTML = `<div class="feedback ${ok?"ok":"ko"}"><strong>${ok ? "Juste." : "Pas tout à fait."}</strong>${detail ? detail + " " : ""}${q.explain}${before}</div>`;
+  document.getElementById("fb").innerHTML = `<div class="feedback ${ok?"ok":"ko"}"><strong>${ok ? "Juste." : "Pas tout à fait."}</strong>${detail ? Tp(detail, art) + " " : ""}${T(q.explain, art)}${before}</div>`;
   const nx = ov.querySelector('[data-action="qnext"]'); nx.hidden = false; nx.focus({ preventScroll:true });
   document.getElementById("fb").scrollIntoView({ block:"nearest", behavior:"smooth" });
 }
@@ -425,7 +505,7 @@ document.addEventListener("click", e => {
     case "prev": if (R && R.i > (hasHook(R.a) ? -1 : 0)){ stopSpeaking(); R.i--; renderReader(); } break;
     case "next":
       if (!R) break;
-      if (R.i < R.a.cards.length - 1){ const keep = R.listening && R.i >= 0; if (canSpeak) speechSynthesis.cancel(); R.i++; R.listening = keep; renderReader(); document.getElementById("sb").scrollTop = 0; if (keep) speakCard(); }
+      if (R.i < R.a.cards.length - 1){ const keep = R.listening && R.i >= 0; hush(); R.i++; R.listening = keep; renderReader(); document.getElementById("sb").scrollTop = 0; if (keep) speakCard(); }
       else { const a = R.a, g = R.guess ? { qid: a.quiz[a.hook].qid, label: R.guess.label } : null; startQuiz(a.quiz.map(q => ({ q, a })), "article", a.id, g); }
       break;
     case "guess": if (R){ R.guess = { v: el.dataset.v, label: el.textContent }; renderReader(); } break;
@@ -453,7 +533,28 @@ document.addEventListener("click", e => {
     case "place": case "unplace": {
       const q = Q.items[Q.i].q, k = +el.dataset.k;
       if (act === "place") Q.placed.push(k); else Q.placed = Q.placed.filter(x => x !== k);
-      document.getElementById("qa").innerHTML = orderUI(q);
+      document.getElementById("qa").innerHTML = orderUI(q, Q.items[Q.i].a);
+      break; }
+    case "say": {
+      if (R && R.listening){ R.listening = false; const b = ov.querySelector(".listen"); if (b){ b.setAttribute("aria-pressed", "false"); b.lastChild.nodeValue = "Écouter"; } }
+      speakParts([[el.textContent, el.dataset.lang]]);
+      break; }
+    case "typed": {
+      const q = Q.items[Q.i].q, raw = document.getElementById("si").value;
+      if (!raw.trim()) break;
+      const ok = q.answers.some(a => norm(a) === norm(raw));
+      answer(ok, ok ? "" : `Réponse : <span class="tlp">${q.answers[0]}</span>.`);
+      break; }
+    case "pair": {
+      const it = Q.items[Q.i], q = it.q, P = Q.pm, k = +el.dataset.k;
+      P.bad = null;
+      if (el.dataset.side === "l") P.sel = P.sel === k ? null : k;
+      else if (P.sel != null){
+        if (P.sel === k) P.done.push(k); else { P.err++; P.bad = { l:P.sel, r:k }; }
+        P.sel = null;
+      }
+      document.getElementById("qa").innerHTML = pairsUI(q, it.a);
+      if (P.done.length === q.pairs.length) answer(P.err === 0, P.err ? `${P.err} essai${P.err>1?"s":""} raté${P.err>1?"s":""}.` : "");
       break; }
     case "ordre": {
       const q = Q.items[Q.i].q, ok = Q.placed.every((k,i) => k === i);
@@ -471,6 +572,7 @@ document.addEventListener("click", e => {
       break; }
     case "filter": libFilter = el.dataset.f; render(); break;
     case "dose": S.doseSize = +el.dataset.n; save(); render(); break;
+    case "parcours": S.parcours = S.parcours || {}; S.parcours[el.dataset.th] = !parcoursOn(el.dataset.th); save(); render(); break;
     case "reset": confirmReset = true; render(); break;
     case "reset-cancel": confirmReset = false; render(); break;
     case "reset-yes": S = fresh(); save(); confirmReset = false; render(); break;
